@@ -4,8 +4,14 @@ import type { FoodWebEdge, FoodWebNode, WebImpact } from '../types';
 export type ResourceDemand = { speciesId: string; demand: number };
 export type ResourceAllocation = ResourceDemand & { allocated: number; unmet: number };
 
+/**
+ * Đường phản ứng minh họa dạng parabol dung sai: đạt 100% tại giá trị tối ưu,
+ * giảm dần về 0 khi cách tối ưu một khoảng bằng `spread`.
+ * Đây là mô hình giả định để luyện đọc đồ thị, không phải dữ liệu đo của loài cụ thể.
+ */
 export function illustrativeResponse(value: number, optimum: number, spread: number): number {
-  const score = 100 - Math.pow((value - optimum) / spread, 2);
+  if (!(spread > 0) || !Number.isFinite(value) || !Number.isFinite(optimum)) return 0;
+  const score = 100 * (1 - Math.pow((value - optimum) / spread, 2));
   return Math.max(0, Math.min(100, score));
 }
 
