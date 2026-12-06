@@ -15,10 +15,10 @@ function App() {
  const [attempts,setAttempts]=useState<SavedAttempt[]>(()=>{try{const raw=localStorage.getItem('eco-lab-attempts');const parsed=raw?JSON.parse(raw):[];return Array.isArray(parsed)?parsed:[]}catch{return []}});
  const currentModule=modules.find(m=>m.id===activeModule)!;
  const currentUnit=currentModule.units.find(u=>u.id===activeUnit)||null;
- const completedUnits=useMemo(()=>new Set(attempts.filter(a=>a.curriculumVersion==='1.3').map(a=>a.unitId)),[attempts]);
+ const completedUnits=useMemo(()=>new Set(attempts.filter(a=>a.curriculumVersion==='1.4').map(a=>a.unitId)),[attempts]);
  const filteredModules=modules.map(m=>({...m,units:m.units.filter(u=>(u.title+' '+u.id).toLowerCase().includes(query.toLowerCase()))})).filter(m=>m.units.length||!query);
  const saveAttempt=(answers:Record<number,string>)=>{
-  const item:SavedAttempt={id:globalThis.crypto?.randomUUID?.()||`attempt-${Date.now()}-${Math.random().toString(36).slice(2,8)}`,moduleId:activeModule,unitId:activeUnit||'',createdAt:new Date().toISOString(),answers,curriculumVersion:'1.3'};
+  const item:SavedAttempt={id:globalThis.crypto?.randomUUID?.()||`attempt-${Date.now()}-${Math.random().toString(36).slice(2,8)}`,moduleId:activeModule,unitId:activeUnit||'',createdAt:new Date().toISOString(),answers,curriculumVersion:'1.4'};
   const next=[item,...attempts].slice(0,100);setAttempts(next);try{localStorage.setItem('eco-lab-attempts',JSON.stringify(next))}catch{ /* Storage may be unavailable in private browsing. */ }
  };
  const exportAll=()=>{const cell=(value:unknown)=>`"${String(value??'').replaceAll('"','""')}"`;const rows=[['Mã mô-đun','Mã bài','Thời gian','Bước','Câu trả lời'],...attempts.flatMap(a=>Object.entries(a.answers).map(([i,v])=>[a.moduleId,a.unitId,a.createdAt,Number(i)+1,v]))];const csv='\uFEFF'+rows.map(row=>row.map(cell).join(',')).join('\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const link=document.createElement('a');link.href=url;link.download='ECO-LAB-tong-hop-ket-qua.csv';link.click();URL.revokeObjectURL(url)};
