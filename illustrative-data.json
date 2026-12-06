@@ -3,23 +3,134 @@
     "data_status": "ASSUMED",
     "purpose": "Minh họa phản ứng theo từng nhân tố sinh thái; không đại diện loài cụ thể.",
     "factors": [
-      { "factor": "temperature", "unit": "°C", "range": [0, 40], "illustrative_peak": 20 },
-      { "factor": "relative_humidity", "unit": "%", "range": [0, 100], "illustrative_peak": 65 }
+      {
+        "factor": "temperature",
+        "unit": "°C",
+        "range": [
+          0,
+          40
+        ],
+        "illustrative_peak": 20
+      },
+      {
+        "factor": "relative_humidity",
+        "unit": "%",
+        "range": [
+          0,
+          100
+        ],
+        "illustrative_peak": 65
+      }
     ],
     "note": "Các đường cong độc lập dùng để hướng dẫn đọc phản ứng theo từng nhân tố; không phải mô hình định lượng tổng hợp đã kiểm chứng."
   },
   "A02": {
     "data_status": "ASSUMED",
-    "food_size_groups": ["Rất nhỏ", "Nhỏ", "Trung bình", "Lớn", "Rất lớn"],
-    "species_I": [10, 25, 45, 15, 5],
-    "species_II_before": [12, 24, 42, 18, 4],
-    "species_II_after_illustrative": [35, 30, 20, 10, 5],
+    "food_size_groups": [
+      "Rất nhỏ",
+      "Nhỏ",
+      "Trung bình",
+      "Lớn",
+      "Rất lớn"
+    ],
+    "species_I": [
+      10,
+      25,
+      45,
+      15,
+      5
+    ],
+    "species_II_before": [
+      12,
+      24,
+      42,
+      18,
+      4
+    ],
+    "species_II_after_illustrative": [
+      35,
+      30,
+      20,
+      10,
+      5
+    ],
     "note": "Dữ liệu giả định để luyện đọc Hình 26.6 và so sánh sự thay đổi cách sử dụng nguồn sống; không phải số liệu thực nghiệm và không tự chứng minh cạnh tranh."
   },
   "A03": {
     "data_status": "TEXTBOOK",
     "example": "Bọ rùa sáu chấm",
-    "factors": ["Nhiệt độ", "Đặc điểm lá/cành", "Loại và kích thước rệp làm thức ăn"],
+    "factors": [
+      "Nhiệt độ",
+      "Đặc điểm lá/cành",
+      "Loại và kích thước rệp làm thức ăn"
+    ],
     "note": "Khung phân tích định tính theo ví dụ SGK; không gán số liệu định lượng khi chưa có nguồn dữ liệu phù hợp."
+  },
+  "B01": {
+    "data_status": "TEXTBOOK",
+    "relationships": [
+      "Cộng sinh (+/+)",
+      "Hợp tác (+/+)",
+      "Hội sinh (+/0)"
+    ],
+    "note": "Khái niệm SGK và ví dụ định tính; dấu biểu thị tác động lên từng loài."
+  },
+  "B02": {
+    "data_status": "TEXTBOOK",
+    "relationships": [
+      "Cạnh tranh (−/−)",
+      "Kí sinh (+/−)",
+      "Sinh vật ăn sinh vật (+/−)",
+      "Ức chế – cảm nhiễm (0/−)"
+    ],
+    "note": "Phân loại theo tác động sinh thái; tình huống thực tế cần được xét theo bối cảnh."
+  },
+  "B03": {
+    "data_status": "TEXTBOOK",
+    "purpose": "Luyện phân loại quan hệ giữa các loài qua dấu tác động và tình huống."
+  },
+  "C01": {
+    "data_status": "TEXTBOOK",
+    "food_chain": [
+      "Cỏ",
+      "Châu chấu",
+      "Ếch",
+      "Rắn"
+    ],
+    "note": "Sơ đồ khái niệm, mũi tên chỉ chiều truyền vật chất và năng lượng."
+  },
+  "C02": {
+    "data_status": "TEXTBOOK",
+    "groups": [
+      "Sinh vật sản xuất",
+      "Sinh vật tiêu thụ",
+      "Sinh vật phân giải"
+    ],
+    "note": "Mô tả vai trò khái quát trong hệ sinh thái."
+  },
+  "C03": {
+    "data_status": "ASSUMED",
+    "parameter": "Mức suy giảm mắt xích (%)",
+    "note": "Thanh trượt tạo tình huống thảo luận, không phải dự báo định lượng."
+  },
+  "D01": {
+    "data_status": "TEXTBOOK",
+    "ecosystem": "Rừng nhiệt đới Cát Tiên",
+    "note": "Mô tả định tính các nhóm thành phần; không thay thế dữ liệu điều tra."
+  },
+  "D02": {
+    "data_status": "TEXTBOOK",
+    "ecosystem": "Đồng cỏ Serengeti",
+    "note": "Mô tả khái quát hệ sinh thái đồng cỏ nhiệt đới."
+  },
+  "D03": {
+    "data_status": "TEXTBOOK",
+    "ecosystem": "Rừng ngập mặn Cần Giờ",
+    "note": "Mô tả khái quát vùng cửa sông ven biển, chịu ảnh hưởng thủy triều và độ mặn."
+  },
+  "D04": {
+    "data_status": "TEXTBOOK",
+    "ecosystem": "Rừng ôn đới Białowieża",
+    "note": "Mô tả khái quát hệ sinh thái rừng ôn đới theo mùa."
   }
 }

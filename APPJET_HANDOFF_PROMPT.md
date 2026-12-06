@@ -1,36 +1,38 @@
-# Prompt bàn giao cho AppJet – EcoVerse V1.2
+# Prompt bàn giao cho AppJet – ECOVERSE V1.4
 
-Hãy kết nối và đọc repository EcoVerse V1.2 này. Đây là source đã được cập nhật cấu trúc Module A từ 7 bài còn 3 bài.
+Hãy kết nối repository ECOVERSE V1.4 và đọc source hiện có. Không tạo lại dự án.
 
-Trước tiên, hãy đọc:
+## Đọc trước
 - `README.md`
-- `CHANGELOG_V1.2.md`
+- `CHANGELOG_V1.4.md`
 - `docs/MODULE_A_RESTRUCTURE.md`
+- `docs/MODULES_B_C_D_V1.4.md`
 - `docs/ARCHITECTURE.md`
 - `GITHUB_UPLOAD_GUIDE.md`
 
-## Yêu cầu khi tiếp nhận
-1. Phân tích cấu trúc source và xác nhận Module A đang có đúng A01, A02, A03.
-2. Xác nhận website mở trực tiếp A01.
-3. Xác nhận A02 đã gộp đường cong sử dụng nguồn sống, chồng lấp, cạnh tranh, cạnh tranh loại trừ, phân li ổ sinh thái và vai trò tiến hóa thành một luồng học tập.
-4. Xác nhận các bước học tập được mở tuần tự sau khi học sinh nhập câu trả lời.
-5. Xác nhận biểu đồ trước/sau của A02 dùng cùng nhóm nguồn sống và thang giá trị.
-6. Xác nhận các dữ liệu minh họa được gắn nhãn ASSUMED và không bị mô tả như dữ liệu thực nghiệm.
-7. Kiểm tra các tệp Supabase hiện có; không thay đổi schema, policies, seed hoặc dữ liệu từ xa nếu chưa giải thích rõ tác động và được chủ dự án đồng ý.
+## Kiểm tra Module B
+1. B01 có cộng sinh, hợp tác, hội sinh; dấu và phân biệt mức độ gắn bó phải đúng.
+2. B02 có cạnh tranh, kí sinh, sinh vật ăn sinh vật, ức chế – cảm nhiễm.
+3. B03 giúp học sinh đọc dấu (+), (−), (0), không kết luận cạnh tranh chỉ vì hai loài sống cùng khu vực.
+4. Dấu tác động phải đúng thứ tự loài 1 và loài 2.
 
-## Ràng buộc bắt buộc
-- Không tạo lại dự án từ đầu.
-- Không tự ý thay đổi thuật toán mô phỏng, cấu trúc Supabase, phân quyền, hoặc dữ liệu người dùng.
-- Không xóa A04–A07 khỏi cơ sở dữ liệu từ xa; chúng được giữ trạng thái planned để bảo toàn lịch sử tham chiếu.
-- Không ghi đè source trước khi tạo checkpoint/commit dự phòng.
-- Không tự ý mở rộng nội dung vượt SGK Sinh học 12 – Kết nối tri thức, Bài 26.
+## Kiểm tra Module C
+1. Mũi tên chuỗi thức ăn hướng từ sinh vật làm thức ăn đến sinh vật tiêu thụ.
+2. Phân biệt sinh vật sản xuất, tiêu thụ, phân giải.
+3. Phân biệt vật chất tuần hoàn với năng lượng truyền một chiều và giảm dần.
+4. C03 cho phép chọn mắt xích và mức biến động giả định; không thể hiện số lượng quần thể hoặc dự báo thực tế.
 
-## Kiểm thử và triển khai
-- Cài dependencies bằng `npm install`.
-- Chạy `npm run test:engine`.
-- Chạy `npm run build` và xử lý lỗi thực sự phát sinh từ source.
-- Báo cáo rõ kết quả; không tuyên bố build thành công nếu chưa chạy thành công.
-- Chỉ triển khai sau khi chủ dự án xác nhận bản preview.
+## Kiểm tra Module D
+1. D01–D04 có mô tả đúng mức khái quát cho Cát Tiên, Serengeti, Cần Giờ và Białowieża.
+2. Bộ lọc trọng tâm làm nổi bật đúng thành phần và hiển thị câu hỏi quan sát phù hợp.
+3. Không khái quát một kiểu thích nghi cho mọi loài; không thêm số liệu thực nghiệm không có nguồn.
+
+## Kiểm thử và giới hạn
+- Chạy `npm install`, `npm run test:engine`, `npm run build`.
+- Kiểm tra responsive và luồng trả lời tuần tự trên desktop/mobile.
+- Không thay đổi schema, policies, seed hoặc dữ liệu Supabase từ xa khi chưa được chủ dự án chấp thuận.
+- Tạo checkpoint/commit trước mọi chỉnh sửa; báo cáo lỗi và kết quả thực tế, không tuyên bố build thành công nếu chưa chạy thành công.
+- Chỉ triển khai sau khi chủ dự án duyệt bản preview.
 
 Build command: `npm run build`
 Output directory: `dist`
