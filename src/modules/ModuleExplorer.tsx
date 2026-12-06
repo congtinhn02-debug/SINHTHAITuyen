@@ -3,9 +3,24 @@ import { Download, RotateCcw, Save, Thermometer, Droplets, Info, Leaf, Sprout } 
 import LineChart from '../components/LineChart';
 import LearningGuide from '../components/LearningGuide';
 import KnowledgePanel from '../components/KnowledgePanel';
+import DataBadge, { DataNote } from '../components/DataBadge';
+import FoodWebDiagram from '../components/FoodWebDiagram';
+import MatterEnergyFlow from '../components/MatterEnergyFlow';
+import RoleSortExercise from '../components/RoleSortExercise';
+import InteractionPanel from '../components/InteractionPanel';
+import EcosystemPanel from '../components/EcosystemPanel';
+import EvidenceChecklist from '../components/EvidenceChecklist';
 import { learningSteps } from '../data/learning';
-import { illustrativeResponse } from '../engine/ecology';
-import type { LessonUnit } from '../types';
+import {
+  allocateLimitedResource,
+  descriptiveOverlap,
+  favorableRange,
+  illustrativeResponse,
+  webImpact,
+} from '../engine/ecology';
+import { foodWebEdges, foodWebNodeById, foodWebNodes, simpleChainIds } from '../data/foodWeb';
+import { ecosystems } from '../data/ecosystems';
+import type { EcosystemFocus, InteractionKey, LessonUnit } from '../types';
 
 const foodGroups = ['Rất nhỏ', 'Nhỏ', 'Trung bình', 'Lớn', 'Rất lớn'];
 const speciesI = [10, 25, 45, 15, 5];
@@ -14,6 +29,8 @@ const partitionedII = [35, 30, 20, 10, 5];
 const temperatureLabels = ['0', '5', '10', '15', '20', '25', '30', '35', '40'];
 const humidityLabels = ['0', '10', '20', '30', '40', '50', '60', '70', '80', '90', '100'];
 const interpolate = (a: number[], b: number[], amount: number) => a.map((v, i) => Math.round(v + (b[i] - v) * amount));
+const percent = (value: number) => `${Math.round(value * 100)}%`;
+const impactText = { up: 'có thể tăng', down: 'có thể giảm', uncertain: 'chưa rõ hướng', none: 'không đổi rõ' } as const;
 
 export default function ModuleExplorer({ unit, onSave }: { unit: LessonUnit; onSave: (answers: Record<number, string>) => void }) {
   const steps = learningSteps[unit.id] || [];
@@ -25,21 +42,44 @@ export default function ModuleExplorer({ unit, onSave }: { unit: LessonUnit; onS
   const [foodSupply, setFoodSupply] = useState(50);
   const [scenarioLevel, setScenarioLevel] = useState(50);
   const [foodwebNode, setFoodwebNode] = useState('frog');
-  const [focus, setFocus] = useState(unit.id.startsWith('B') ? (unit.id === 'B01' ? 'mutual' : 'competition') : 'environment');
+  const [focus, setFocus] = useState(unit.id === 'B01' ? 'mutual' : unit.id === 'B02' ? 'competition' : 'environment');
   const [knowledgeReady, setKnowledgeReady] = useState(false);
   const [saved, setSaved] = useState(false);
+
   const suitability = useMemo(() => illustrativeResponse(temperature, 20, 10), [temperature]);
   const humiditySuitability = useMemo(() => illustrativeResponse(humidity, 65, 35), [humidity]);
   const afterII = useMemo(() => interpolate(beforeII, partitionedII, partition / 100), [partition]);
+  const temperatureRange = useMemo(() => favorableRange(20, 10, 0, 40, 5), []);
+  const humidityRange = useMemo(() => favorableRange(65, 35, 0, 100, 10), []);
+  const overlapBefore = useMemo(() => descriptiveOverlap(speciesI, beforeII), []);
+  const overlapAfter = useMemo(() => descriptiveOverlap(speciesI, afterII), [afterII]);
+  const allocation = useMemo(
+    () => allocateLimitedResource(foodSupply, [
+      { speciesId: 'Loài I', demand: 70 },
+      { speciesId: 'Loài II', demand: 60 },
+    ]),
+    [foodSupply],
+  );
+  const impacts = useMemo(
+    () => webImpact(foodWebNodes, foodWebEdges, foodwebNode, scenarioLevel),
+    [foodwebNode, scenarioLevel],
+  );
+  const chain = simpleChainIds.map((id) => foodWebNodeById(id)).filter((node): node is NonNullable<typeof node> => Boolean(node));
+  const ecosystem = ecosystems[unit.id];
+
   const save = () => { onSave(answers); setSaved(true); window.setTimeout(() => setSaved(false), 1800); };
-  const reset = () => { setStepIndex(0); setAnswers({}); setTemperature(20); setHumidity(65); setPartition(0); setFoodSupply(50); setScenarioLevel(50); setFoodwebNode('frog'); setFocus(unit.id.startsWith('B') ? (unit.id === 'B01' ? 'mutual' : 'competition') : 'environment'); setKnowledgeReady(false); setSaved(false); };
+  const reset = () => {
+    setStepIndex(0); setAnswers({}); setTemperature(20); setHumidity(65); setPartition(0);
+    setFoodSupply(50); setScenarioLevel(50); setFoodwebNode('frog');
+    setFocus(unit.id === 'B01' ? 'mutual' : unit.id === 'B02' ? 'competition' : 'environment');
+    setKnowledgeReady(false); setSaved(false);
+  };
   const exportCSV = () => {
     const rows = [['Mô-đun', unit.id], ['Nhiệm vụ', 'Câu trả lời'], ...steps.map((s, i) => [s.title, answers[i] || ''])];
     const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replaceAll('"', '""')}"`).join(',')).join('\n');
     const a = document.createElement('a'); const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
     a.href = url; a.download = `ECOVERSE-${unit.id}-ket-qua.csv`; a.click(); URL.revokeObjectURL(url);
   };
-  const dataLabel = unit.id.startsWith('A') ? (unit.id === 'A03' ? 'TEXTBOOK · ĐỊNH TÍNH' : 'ASSUMED · MINH HỌA') : unit.id.startsWith('B') ? 'TEXTBOOK · KHÁI NIỆM' : unit.id === 'C03' ? 'ASSUMED · KỊCH BẢN' : unit.id.startsWith('C') ? 'ASSUMED · SƠ ĐỒ KHÁI QUÁT' : 'TEXTBOOK · MÔ TẢ ĐỊNH TÍNH';
   const knowledge = steps.map((step, index) => `${index + 1}. ${step.knowledge}`).join('\n\n');
 
   return <div className="explorer-layout">
@@ -72,8 +112,8 @@ export default function ModuleExplorer({ unit, onSave }: { unit: LessonUnit; onS
       </>}
       {unit.id.startsWith('C') && <>
         <div className="control-block"><label><span><Leaf size={15} /> Mức độ suy giảm một mắt xích</span><strong>{scenarioLevel}%</strong></label><input type="range" min="0" max="100" step="10" value={scenarioLevel} onChange={e => setScenarioLevel(Number(e.target.value))} /><div className="range-labels"><span>Không suy giảm</span><span>Suy giảm mạnh</span></div></div>
-        {unit.id === 'C03' && <div className="metric-box"><span>Chọn mắt xích bị suy giảm</span><select value={foodwebNode} onChange={e => setFoodwebNode(e.target.value)}><option value="frog">Ếch</option><option value="grasshopper">Châu chấu</option><option value="grass">Cỏ</option><option value="snake">Rắn</option></select></div>}
-        <div className="metric-box"><span>Kịch bản đang khảo sát</span><strong>{scenarioLevel < 30 ? 'Quần thể gần mức ban đầu' : scenarioLevel < 70 ? 'Quần thể suy giảm' : 'Quần thể suy giảm mạnh'}</strong><small>Chỉ là tình huống giả định để phân tích lưới thức ăn, không dự báo số lượng ngoài tự nhiên.</small></div>
+        <div className="metric-box"><span>Chọn mắt xích bị suy giảm</span><select value={foodwebNode} onChange={e => setFoodwebNode(e.target.value)}><option value="frog">Ếch</option><option value="grasshopper">Châu chấu</option><option value="grass">Cỏ</option><option value="snake">Rắn</option><option value="hawk">Chim săn mồi</option></select></div>
+        <div className="metric-box"><span>Kịch bản đang khảo sát</span><strong>{scenarioLevel === 0 ? 'Đối chứng: không suy giảm' : scenarioLevel < 30 ? 'Quần thể gần mức ban đầu' : scenarioLevel < 70 ? 'Quần thể suy giảm' : 'Quần thể suy giảm mạnh'}</strong><small>Chỉ là tình huống giả định để phân tích lưới thức ăn, không dự báo số lượng ngoài tự nhiên.</small></div>
       </>}
       {unit.id.startsWith('D') && <>
         <div className="metric-box"><span>Chọn khía cạnh khám phá</span>
@@ -91,7 +131,8 @@ export default function ModuleExplorer({ unit, onSave }: { unit: LessonUnit; onS
     </aside>
 
     <main className="panel simulation-panel">
-      <div className="simulation-title"><div><span className="eyebrow">KHU VỰC MÔ PHỎNG</span><h2>{unit.title}</h2><p>{unit.subtitle}</p></div><span className="data-badge">{dataLabel}</span></div>
+      <div className="simulation-title"><div><span className="eyebrow">KHU VỰC MÔ PHỎNG</span><h2>{unit.title}</h2><p>{unit.subtitle}</p></div><DataBadge status={unit.dataStatus} note={unit.dataNote} /></div>
+
       {unit.id === 'A01' && <>
         <div className="chart-wrap"><div className="chart-heading"><strong>Phản ứng minh họa theo nhiệt độ</strong><span className="mini-tag">ASSUMED · %</span></div>
           <LineChart labels={temperatureLabels} xAxisLabel="Nhiệt độ (°C)" yAxisLabel="Mức độ phù hợp (%)" series={[{ name: 'Mô hình minh họa', values: temperatureLabels.map((_, i) => Math.round(illustrativeResponse(i * 5, 20, 10))), color: '#347b5b' }]} highlightIndex={Math.round(temperature / 5)} />
@@ -99,7 +140,14 @@ export default function ModuleExplorer({ unit, onSave }: { unit: LessonUnit; onS
         <div className="chart-wrap"><div className="chart-heading"><strong>Phản ứng minh họa theo độ ẩm</strong><span className="mini-tag">ASSUMED · %</span></div>
           <LineChart labels={humidityLabels} xAxisLabel="Độ ẩm tương đối (%)" yAxisLabel="Mức độ phù hợp (%)" series={[{ name: 'Mô hình minh họa', values: humidityLabels.map((_, i) => Math.round(illustrativeResponse(i * 10, 65, 35))), color: '#d58c27' }]} highlightIndex={Math.round(humidity / 10)} />
         </div>
+        <div className="calc-grid">
+          <div className="calc-card"><span className="mini-tag">CALCULATED</span><strong>Khoảng thuận lợi theo nhiệt độ</strong><p>{temperatureRange ? `${temperatureRange.min}°C – ${temperatureRange.max}°C` : 'Không xác định'}</p><small>Tính từ đường cong giả định: các mức đạt từ 50% trở lên. Không phải giới hạn sinh thái thực của loài.</small></div>
+          <div className="calc-card"><span className="mini-tag">CALCULATED</span><strong>Khoảng thuận lợi theo độ ẩm</strong><p>{humidityRange ? `${humidityRange.min}% – ${humidityRange.max}%` : 'Không xác định'}</p><small>Cùng quy ước tính toán; giá trị chỉ phản ánh mô hình minh họa đang dùng.</small></div>
+        </div>
+        <div className="scientific-note"><Info size={16} /><span>Một nhân tố nằm ngoài khoảng thuận lợi chưa đủ để kết luận loài không tồn tại: còn các nhân tố khác và khả năng thích nghi. Ổ sinh thái chung được xét đồng thời trên nhiều nhân tố.</span></div>
+        <EvidenceChecklist />
       </>}
+
       {unit.id === 'A02' && <>
         <div className="chart-wrap"><div className="chart-heading"><strong>Đường cong sử dụng nguồn sống – Hình 26.6</strong><span className="mini-tag">ASSUMED · MINH HỌA</span></div>
           <LineChart labels={foodGroups} xAxisLabel="Kích thước thức ăn" yAxisLabel="Lượng thức ăn sử dụng (đơn vị minh họa)" series={[{ name: 'Loài I', values: speciesI, color: '#347b5b' }, { name: 'Loài II', values: beforeII, color: '#d58c27' }]} />
@@ -109,9 +157,22 @@ export default function ModuleExplorer({ unit, onSave }: { unit: LessonUnit; onS
           <div className="mini-chart"><div className="chart-heading"><strong>Trước khi phân hóa</strong><span className="mini-tag">ASSUMED</span></div><LineChart compact labels={foodGroups} xAxisLabel="Kích thước thức ăn" yAxisLabel="Lượng sử dụng" series={[{ name: 'Loài I', values: speciesI, color: '#347b5b' }, { name: 'Loài II', values: beforeII, color: '#d58c27' }]} /></div>
           <div className="mini-chart"><div className="chart-heading"><strong>Sau thay đổi minh họa</strong><span className="mini-tag">ASSUMED</span></div><LineChart compact labels={foodGroups} xAxisLabel="Kích thước thức ăn" yAxisLabel="Lượng sử dụng" series={[{ name: 'Loài I', values: speciesI, color: '#347b5b' }, { name: 'Loài II', values: afterII, color: '#d58c27' }]} /></div>
         </div>
+        <div className="calc-grid">
+          <div className="calc-card"><span className="mini-tag">CALCULATED</span><strong>Chỉ số chồng lấp trước</strong><p>{percent(overlapBefore)}</p><small>Tính từ hai dãy giá trị giả định sau khi chuẩn hóa. Chỉ mô tả mức trùng nhau của cách sử dụng nguồn sống, không phải mức độ cạnh tranh.</small></div>
+          <div className="calc-card"><span className="mini-tag">CALCULATED</span><strong>Chỉ số chồng lấp sau</strong><p>{percent(overlapAfter)}</p><small>So sánh với giá trị trước để thấy mức phân hóa thay đổi. Không có ngưỡng chung để kết luận cạnh tranh.</small></div>
+        </div>
+        <div className="chart-wrap">
+          <div className="chart-heading"><strong>Phân bổ nguồn thức ăn giả định</strong><span className="mini-tag">CALCULATED</span></div>
+          <div className="allocation-table">
+            <div className="allocation-row allocation-head"><span>Loài</span><span>Nhu cầu</span><span>Được phân bổ</span><span>Chưa đáp ứng</span></div>
+            {allocation.map((item) => <div className="allocation-row" key={item.speciesId}><span>{item.speciesId}</span><span>{item.demand}</span><span>{item.allocated.toFixed(1)}</span><span>{item.unmet.toFixed(1)}</span></div>)}
+          </div>
+          <p className="control-note">Tổng nguồn cung đang đặt là {foodSupply} đơn vị. Khi tổng nhu cầu vượt nguồn cung, mô hình chia theo tỉ lệ nhu cầu; phần chưa đáp ứng cho thấy khả năng cạnh tranh nếu nguồn sống thực sự bị giới hạn.</p>
+        </div>
         <div className="scientific-note"><Info size={16} /><span>Hai biểu đồ dùng cùng nhóm thức ăn và cùng thang giá trị. Chồng lấp không tự động chứng minh cạnh tranh; cần xem xét nguồn sống có giới hạn và tác động bất lợi giữa các loài.</span></div>
-        <div className="metric-box"><span>Tình huống nguồn sống</span><strong>{foodSupply <= 30 ? 'Nguồn sống khan hiếm trong tình huống giả định' : foodSupply <= 65 ? 'Nguồn sống có giới hạn trong tình huống giả định' : 'Nguồn sống tương đối dồi dào trong tình huống giả định'}</strong><small>Chỉ dùng để đặt câu hỏi thảo luận, không phải dự báo sinh thái.</small></div>
+        <EvidenceChecklist />
       </>}
+
       {unit.id === 'A03' && <>
         <div className="scenario-card">
           <div className="scenario-species"><span className="scenario-icon">🐞</span><div><strong>Bọ rùa sáu chấm</strong><small>Loài ăn rệp; ví dụ phân tích ổ sinh thái trong SGK</small></div></div>
@@ -123,45 +184,45 @@ export default function ModuleExplorer({ unit, onSave }: { unit: LessonUnit; onS
           <p>Hãy xem xét đồng thời điều kiện môi trường, đặc điểm nơi hoạt động và nguồn thức ăn để mô tả ổ sinh thái của loài.</p>
         </div>
         <div className="scientific-note"><Info size={16} /><span>Nội dung trên là khung phân tích định tính theo ví dụ SGK. Không hiển thị thông số thực nghiệm nếu chưa xác định được nguồn dữ liệu và điều kiện nghiên cứu.</span></div>
+        <EvidenceChecklist />
       </>}
-      {unit.id.startsWith('B') && <div className="interaction-explorer">
-        <h3>{unit.id === 'B01' ? 'Quan hệ hỗ trợ' : unit.id === 'B02' ? 'Quan hệ đối kháng' : 'Bảng nhận diện quan hệ giữa các loài'}</h3>
-        <div className="interaction-signs"><span>Loài 1</span><strong>{({ mutual: '+', cooperation: '+', commensal: '+', competition: '−', parasitism: '+', predation: '+', amensal: '0' } as Record<string, string>)[focus] || '+'}</strong><i>↔</i><strong>{({ mutual: '+', cooperation: '+', commensal: '0', competition: '−', parasitism: '−', predation: '−', amensal: '−' } as Record<string, string>)[focus] || '+'}</strong><span>Loài 2</span></div>
-        <div className="resource-results">
-          {[
-            ['mutual','Cộng sinh','Cả hai loài cùng có lợi (+/+), quan hệ gắn bó chặt chẽ và thường cần thiết.','Ví dụ: vi khuẩn cố định đạm cộng sinh trong nốt sần rễ cây họ Đậu.'],
-            ['cooperation','Hợp tác','Cả hai loài cùng có lợi (+/+), nhưng quan hệ không nhất thiết bắt buộc.','Ví dụ: chim sáo bắt ve trên cơ thể trâu, cả hai đều có lợi trong tình huống này.'],
-            ['commensal','Hội sinh','Một loài có lợi, loài kia không lợi cũng không hại rõ (+/0).','Ví dụ: phong lan bám trên thân cây để nhận ánh sáng.'],
-            ['competition','Cạnh tranh','Hai loài cùng khai thác nguồn sống giới hạn nên đều chịu bất lợi (−/−).','Ví dụ: hai loài thực vật cạnh tranh ánh sáng, nước hoặc muối khoáng.'],
-            ['parasitism','Kí sinh','Sinh vật kí sinh có lợi, vật chủ bị hại (+/−).','Ví dụ: giun kí sinh trong đường tiêu hóa vật chủ.'],
-            ['predation','Sinh vật ăn sinh vật','Sinh vật ăn sinh vật có lợi, sinh vật bị ăn chịu bất lợi (+/−).','Ví dụ: ếch ăn châu chấu; sinh vật ăn thường bắt và sử dụng con mồi làm thức ăn.'],
-            ['amensal','Ức chế – cảm nhiễm','Một loài bị ức chế, loài còn lại hầu như không bị ảnh hưởng (0/−).','Ví dụ: một số vi sinh vật tiết chất ức chế sự phát triển của vi sinh vật khác.'],
-          ].filter(x => unit.id === 'B01' ? ['mutual','cooperation','commensal'].includes(x[0]) : unit.id === 'B02' ? ['competition','parasitism','predation','amensal'].includes(x[0]) : true).map(x => <div className={`resource-row ${focus === x[0] ? 'selected-resource' : ''}`} key={x[0]}><div className="resource-row-head"><strong>{x[1]}</strong><span>{x[0] === 'mutual' || x[0] === 'cooperation' ? '+/+' : x[0] === 'commensal' ? '+/0' : x[0] === 'competition' ? '−/−' : x[0] === 'parasitism' || x[0] === 'predation' ? '+/−' : '0/−'}</span></div><small>{x[2]}</small><small>{x[3]}</small></div>)}
+
+      {unit.id.startsWith('B') && <InteractionPanel unitId={unit.id} focus={focus as InteractionKey} setFocus={(key) => setFocus(key)} />}
+
+      {unit.id === 'C01' && <div className="foodweb-explorer">
+        <div className="interaction-head"><div><span className="eyebrow">MÔ PHỎNG LƯỚI THỨC ĂN</span><h3>Chuỗi và lưới thức ăn</h3></div><span className="mini-tag">ASSUMED · SƠ ĐỒ KHÁI QUÁT</span></div>
+        <div className="food-chain">{chain.map((node, index) => <span key={node.id}><span className="chain-node">{node.emoji} {node.label}</span>{index < chain.length - 1 && <b>→</b>}</span>)}</div>
+        <p className="control-note">Chuỗi thức ăn là một tuyến dinh dưỡng đơn giản. Trong quần xã, nhiều tuyến giao nhau tạo thành lưới thức ăn; mũi tên chỉ chiều truyền vật chất và năng lượng từ thức ăn đến sinh vật tiêu thụ.</p>
+        <FoodWebDiagram nodes={foodWebNodes} edges={foodWebEdges} selectedId={foodwebNode} onSelect={setFoodwebNode} />
+        <div className="scientific-note"><Info size={16} /><span>Sơ đồ là ví dụ khái quát phục vụ học tập, không phải lưới thức ăn hoàn chỉnh của một địa điểm cụ thể. Chọn một mắt xích để xem vai trò của nó.</span></div>
+        {foodWebNodeById(foodwebNode) && <div className="metric-box"><span>Mắt xích đang chọn</span><strong>{foodWebNodeById(foodwebNode)!.emoji} {foodWebNodeById(foodwebNode)!.label}</strong><small>{foodWebNodeById(foodwebNode)!.note} · Bậc dinh dưỡng {foodWebNodeById(foodwebNode)!.trophic}</small></div>}
+      </div>}
+
+      {unit.id === 'C02' && <div className="foodweb-explorer">
+        <div className="interaction-head"><div><span className="eyebrow">MÔ PHỎNG DÒNG VẬT CHẤT – NĂNG LƯỢNG</span><h3>Ba nhóm sinh vật trong hệ sinh thái</h3></div><span className="mini-tag">TEXTBOOK · KHÁI NIỆM</span></div>
+        <MatterEnergyFlow />
+        <div className="scientific-note"><Info size={16} /><span>Không đồng nhất sinh vật phân giải với mọi sinh vật ăn mùn bã: một số động vật ăn mùn bã có vai trò nghiền vụn, hỗ trợ quá trình phân giải nhưng không phải vi sinh vật phân giải điển hình.</span></div>
+        <RoleSortExercise />
+      </div>}
+
+      {unit.id === 'C03' && <div className="foodweb-explorer">
+        <div className="interaction-head"><div><span className="eyebrow">MÔ PHỎNG TÁC ĐỘNG</span><h3>Khi một mắt xích thay đổi</h3></div><span className="mini-tag">ASSUMED · KỊCH BẢN</span></div>
+        <FoodWebDiagram nodes={foodWebNodes} edges={foodWebEdges} selectedId={foodwebNode} impacts={impacts} onSelect={setFoodwebNode} />
+        <div className="metric-box"><span>Kết quả suy luận định tính · cường độ giả định {scenarioLevel}%</span><strong>{foodwebNodeById(foodwebNode)?.label} {scenarioLevel === 0 ? 'không suy giảm (đối chứng)' : `suy giảm trong kịch bản`}</strong><small>Mức phần trăm chỉ là nút điều chỉnh giả định, không phải số liệu quần thể hay dự báo thực tế.</small></div>
+        <div className="impact-list">
+          {impacts.filter((item) => item.nodeId !== foodwebNode && item.direction !== 'none').map((item) => {
+            const node = foodWebNodeById(item.nodeId);
+            return <div className={`impact-row impact-${item.direction}`} key={item.nodeId}><span className="impact-node">{node?.emoji} {node?.label}</span><strong>{impactText[item.direction]}</strong><small>{item.direct ? 'Tác động trực tiếp' : 'Tác động gián tiếp'} · {item.reason}</small></div>;
+          })}
+          {impacts.every((item) => item.nodeId === foodwebNode || item.direction === 'none') && <div className="impact-row"><span className="impact-node">Không có biến động</span><strong>không đổi rõ</strong><small>Kịch bản đối chứng hoặc không có liên kết dinh dưỡng trong sơ đồ.</small></div>}
         </div>
-        <div className="scientific-note"><Info size={16}/><span>Quan hệ sinh thái được xác định theo tác động giữa các loài trong điều kiện cụ thể. Ví dụ chỉ minh họa khái niệm; không phải mọi tương tác giữa các cá thể cùng loài hoặc khác loài đều giống nhau trong mọi hoàn cảnh.</span></div>
+        <div className="scientific-note"><Info size={16} /><span>Đây là giả thuyết định tính từ các cạnh dinh dưỡng trong sơ đồ, không tính số lượng quần thể. Hướng thay đổi thực tế còn phụ thuộc nguồn sống, không gian, mùa và các quan hệ khác.</span></div>
+        <EvidenceChecklist />
       </div>}
-      {unit.id.startsWith('C') && <div className="foodweb-explorer">
-        <h3>{unit.id === 'C01' ? 'Sơ đồ chuỗi và lưới thức ăn' : unit.id === 'C02' ? 'Ba nhóm sinh vật trong hệ sinh thái' : 'Tình huống thay đổi một mắt xích'}</h3>
-        {unit.id === 'C02' ? <><div className="resource-results"><div className="resource-row"><strong>🌿 Sinh vật sản xuất</strong><small>Thực vật, tảo và một số vi khuẩn quang hợp; tổng hợp chất hữu cơ từ chất vô cơ nhờ năng lượng ánh sáng.</small></div><div className="resource-row"><strong>🦌 Sinh vật tiêu thụ</strong><small>Động vật và các sinh vật dị dưỡng; nhận chất hữu cơ bằng cách sử dụng sinh vật khác làm thức ăn.</small></div><div className="resource-row"><strong>🍄 Sinh vật phân giải</strong><small>Chủ yếu là vi khuẩn và nấm; phân giải xác và chất thải hữu cơ thành các chất đơn giản hơn.</small></div></div><div className="scientific-note"><Info size={16}/><span>Không đồng nhất sinh vật phân giải với mọi sinh vật ăn mùn bã: một số động vật ăn mùn bã có vai trò nghiền vụn, hỗ trợ quá trình phân giải nhưng không phải vi sinh vật phân giải điển hình.</span></div></> : <>
-          <div className="food-chain"><span>🌱 Cỏ</span><b>→</b><span>🦗 Châu chấu</span><b>→</b><span>🐸 Ếch</span><b>→</b><span>🐍 Rắn</span></div>
-          <div className="resource-results"><div className="resource-row"><strong>Nhánh dinh dưỡng khác</strong><small>Hạt và phần non của thực vật → chuột → chim săn mồi</small></div><div className="resource-row"><strong>Nhánh kết nối</strong><small>Côn trùng → chim ăn côn trùng → chim săn mồi</small></div></div>
-          {unit.id === 'C03' && <div className="metric-box"><span>Kết quả suy luận định tính · cường độ giả định {scenarioLevel}%</span><strong>{scenarioLevel === 0 ? 'Không có biến động' : foodwebNode === 'frog' ? 'Ếch suy giảm' : foodwebNode === 'grasshopper' ? 'Châu chấu suy giảm' : foodwebNode === 'grass' ? 'Cỏ suy giảm' : 'Rắn suy giảm'}</strong><p>{scenarioLevel === 0 ? 'Đây là trạng thái đối chứng: mắt xích được chọn không suy giảm trong kịch bản.' : foodwebNode === 'frog' ? 'Châu chấu có thể giảm áp lực bị ăn; rắn có thể giảm nguồn thức ăn.' : foodwebNode === 'grasshopper' ? 'Ếch và chim ăn côn trùng có thể giảm nguồn thức ăn; thực vật có thể chịu áp lực ăn thấp hơn.' : foodwebNode === 'grass' ? 'Châu chấu và chuột có thể giảm nguồn thức ăn; tác động có thể lan đến các sinh vật ăn chúng.' : 'Sinh vật làm thức ăn cho rắn có thể chịu áp lực săn mồi thấp hơn; số lượng của chúng còn phụ thuộc các quan hệ khác.'}</p><small>{scenarioLevel === 0 ? 'Trạng thái đối chứng: không có suy giảm.' : scenarioLevel < 30 ? 'Kịch bản: biến động nhẹ trong mô hình.' : scenarioLevel < 70 ? 'Kịch bản: biến động trung bình trong mô hình.' : 'Kịch bản: biến động mạnh trong mô hình.'} Mức phần trăm chỉ là nút điều chỉnh giả định, không phải số liệu quần thể hay dự báo thực tế.</small></div>}
-        </>}
-        <div className="scientific-note"><Info size={16}/><span>Mũi tên chỉ chiều truyền vật chất và năng lượng từ sinh vật làm thức ăn đến sinh vật tiêu thụ. Sơ đồ là ví dụ khái quát, không phải lưới thức ăn hoàn chỉnh của một địa điểm cụ thể.</span></div>
-      </div>}
-      {unit.id.startsWith('D') && <div className="ecosystem-explorer">
-        <h3>{unit.title}</h3>
-        <div className="scenario-species"><span className="scenario-icon">{unit.id === 'D01' ? '🌳' : unit.id === 'D02' ? '🦒' : unit.id === 'D03' ? '🌱' : '🌲'}</span><div><strong>{unit.id === 'D01' ? 'Rừng nhiệt đới Cát Tiên – Việt Nam' : unit.id === 'D02' ? 'Đồng cỏ Serengeti – Tanzania và Kenya' : unit.id === 'D03' ? 'Rừng ngập mặn Cần Giờ – Việt Nam' : 'Rừng ôn đới Białowieża – Ba Lan và Belarus'}</strong><small>Khám phá thành phần và mối liên hệ trong hệ sinh thái</small></div></div>
-        <div className="resource-results">
-          <div className={`resource-row ${focus === 'environment' ? 'selected-resource' : ''}`}><div className="resource-row-head"><strong>Điều kiện vô sinh</strong><span>{focus === 'environment' ? 'Đang chọn' : 'Môi trường'}</span></div><small>{unit.id === 'D01' ? 'Khí hậu nhiệt đới gió mùa; ánh sáng, nước và đất biến đổi theo địa hình, mùa và kiểu rừng.' : unit.id === 'D02' ? 'Khí hậu nhiệt đới có mùa mưa và mùa khô rõ; lượng mưa biến động theo mùa.' : unit.id === 'D03' ? 'Thủy triều, độ mặn biến đổi, nền bùn và nước lợ/ven biển.' : 'Khí hậu ôn đới; nhiệt độ và điều kiện ánh sáng thay đổi theo mùa.'}</small></div>
-          <div className={`resource-row ${focus === 'producers' ? 'selected-resource' : ''}`}><div className="resource-row-head"><strong>Sinh vật sản xuất</strong><span>{focus === 'producers' ? 'Đang chọn' : 'Thực vật'}</span></div><small>{unit.id === 'D01' ? 'Cây gỗ thường xanh và rụng lá, cây bụi, dây leo và thảm cỏ tùy kiểu sinh cảnh.' : unit.id === 'D02' ? 'Các loài cỏ và cây thân thảo đồng cỏ.' : unit.id === 'D03' ? 'Các loài cây ngập mặn như đước, mắm, bần và các loài cây chịu mặn khác.' : 'Rừng hỗn giao gồm cây lá rộng như sồi, trăn và một số loài cây lá kim.'}</small></div>
-          <div className={`resource-row ${focus === 'consumers' ? 'selected-resource' : ''}`}><div className="resource-row-head"><strong>Sinh vật tiêu thụ</strong><span>{focus === 'consumers' ? 'Đang chọn' : 'Động vật'}</span></div><small>{unit.id === 'D01' ? 'Nhiều nhóm côn trùng, chim, thú và bò sát; thành phần cụ thể phụ thuộc sinh cảnh.' : unit.id === 'D02' ? 'Thú ăn cỏ như linh dương, ngựa vằn và thú ăn thịt như sư tử.' : unit.id === 'D03' ? 'Cá, giáp xác, thân mềm, chim và các động vật ven biển.' : 'Động vật ăn cỏ, thú ăn thịt, chim và côn trùng; có thể kể bò rừng châu Âu.'}</small></div>
-          <div className={`resource-row ${focus === 'decomposers' ? 'selected-resource' : ''}`}><div className="resource-row-head"><strong>Sinh vật phân giải</strong><span>{focus === 'decomposers' ? 'Đang chọn' : 'Vi khuẩn, nấm'}</span></div><small>Vi khuẩn và nấm phân giải xác, chất thải hữu cơ, góp phần đưa chất vô cơ trở lại môi trường.</small></div>
-        </div>
-        <div className="scientific-note"><Info size={16}/><span>{focus === 'environment' ? 'Câu hỏi quan sát: nhân tố vô sinh nào có thể giới hạn sự phân bố của sinh vật tại đây?' : focus === 'producers' ? 'Câu hỏi quan sát: sinh vật sản xuất chuyển năng lượng ánh sáng thành năng lượng hóa học trong chất hữu cơ như thế nào?' : focus === 'consumers' ? 'Câu hỏi quan sát: sinh vật tiêu thụ nhận vật chất và năng lượng từ những nguồn thức ăn nào?' : 'Câu hỏi quan sát: nếu thiếu sinh vật phân giải, xác và chất thải hữu cơ sẽ tích lũy và chu trình vật chất bị ảnh hưởng ra sao?'}</span></div>
-        <div className="scientific-note"><Info size={16}/><span>Đây là mô tả khái quát phục vụ học tập. Thành phần loài thực tế thay đổi theo khu vực, mùa và điều kiện khảo sát; không sử dụng các mô tả này như số liệu điều tra.</span></div>
-      </div>}
-      <div className="table-disclosure"><span className="text-btn">Trạng thái dữ liệu: {dataLabel}</span></div>
+
+      {unit.id.startsWith('D') && <EcosystemPanel key={unit.id} profile={ecosystem} focus={focus as EcosystemFocus} setFocus={(value) => setFocus(value)} />}
+
+      <div className="table-disclosure"><DataNote status={unit.dataStatus} note={unit.dataNote} /></div>
     </main>
 
     <aside className="panel learning-panel">
