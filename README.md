@@ -15,6 +15,7 @@ Mở địa chỉ Vite hiển thị trong terminal (thường là `http://localh
 
 ## 3. Build và kiểm thử
 ```bash
+npm run typecheck
 npm run build
 npm run test:engine
 npm run preview
@@ -65,8 +66,13 @@ Các tệp `supabase/schema.sql`, `supabase/seed.sql` và `supabase/policies.sql
 6. Kết nối repository đó với AppJet.
 
 ## 9. Giới hạn kiểm thử của gói bàn giao
-Gói source được chỉnh sửa trong môi trường hiện tại. Nếu môi trường không có kết nối npm registry, `npm install`/`npm run build` có thể chưa thực hiện được. Hãy chạy lại build sau khi repository được mở trong môi trường có thể cài dependencies.
+Gói source đã được cài dependencies, chạy typecheck, kiểm thử engine và build thành công trong môi trường AppJet. Trên máy khác, hãy chạy `npm install` trước khi build. Thư mục `dist/` không được đưa lên Git; nền tảng triển khai tự build từ source.
 
 ## 10. Trạng thái kiểm thử V1.4
-- `npm run test:engine`: 7/7 kiểm thử đạt trong môi trường đóng gói.
-- `npm run build`: chưa xác nhận vì dependencies chưa được cài trong môi trường đóng gói. Chạy `npm install` rồi build lại trong môi trường GitHub/AppJet.
+- `npm run typecheck`: đạt.
+- `npm run test:engine`: 9/9 kiểm thử đạt (Module A–D, phân bổ nguồn sống, chồng lấp, khoảng thuận lợi, suy luận lưới thức ăn).
+- `npm run build`: đạt, sinh `dist/` (CSS ~31 kB, JS ~470 kB trước gzip).
+- Kiểm tra trình duyệt cục bộ: trang chủ và trang bài học tải không lỗi; Module B hiển thị bảng quan hệ và chọn được đáp án tình huống; Module C hiển thị sơ đồ lưới thức ăn tương tác.
+- `npm audit`/quét phụ thuộc: 161 gói, 0 cảnh báo mức cao hoặc nghiêm trọng tại thời điểm kiểm tra.
+
+Lưu ý: phản hồi của bài luyện đọc dấu chỉ hiện sau khi bấm nút “Kiểm tra cách đọc dấu”, không hiện ngay khi chọn đáp án.
