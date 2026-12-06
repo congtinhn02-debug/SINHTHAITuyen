@@ -1,0 +1,25 @@
+{
+  "A01": {
+    "data_status": "ASSUMED",
+    "purpose": "Minh họa phản ứng theo từng nhân tố sinh thái; không đại diện loài cụ thể.",
+    "factors": [
+      { "factor": "temperature", "unit": "°C", "range": [0, 40], "illustrative_peak": 20 },
+      { "factor": "relative_humidity", "unit": "%", "range": [0, 100], "illustrative_peak": 65 }
+    ],
+    "note": "Các đường cong độc lập dùng để hướng dẫn đọc phản ứng theo từng nhân tố; không phải mô hình định lượng tổng hợp đã kiểm chứng."
+  },
+  "A02": {
+    "data_status": "ASSUMED",
+    "food_size_groups": ["Rất nhỏ", "Nhỏ", "Trung bình", "Lớn", "Rất lớn"],
+    "species_I": [10, 25, 45, 15, 5],
+    "species_II_before": [12, 24, 42, 18, 4],
+    "species_II_after_illustrative": [35, 30, 20, 10, 5],
+    "note": "Dữ liệu giả định để luyện đọc Hình 26.6 và so sánh sự thay đổi cách sử dụng nguồn sống; không phải số liệu thực nghiệm và không tự chứng minh cạnh tranh."
+  },
+  "A03": {
+    "data_status": "TEXTBOOK",
+    "example": "Bọ rùa sáu chấm",
+    "factors": ["Nhiệt độ", "Đặc điểm lá/cành", "Loại và kích thước rệp làm thức ăn"],
+    "note": "Khung phân tích định tính theo ví dụ SGK; không gán số liệu định lượng khi chưa có nguồn dữ liệu phù hợp."
+  }
+}
