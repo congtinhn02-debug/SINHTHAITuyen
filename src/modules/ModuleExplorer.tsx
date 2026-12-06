@@ -208,7 +208,7 @@ export default function ModuleExplorer({ unit, onSave }: { unit: LessonUnit; onS
       {unit.id === 'C03' && <div className="foodweb-explorer">
         <div className="interaction-head"><div><span className="eyebrow">MÔ PHỎNG TÁC ĐỘNG</span><h3>Khi một mắt xích thay đổi</h3></div><span className="mini-tag">ASSUMED · KỊCH BẢN</span></div>
         <FoodWebDiagram nodes={foodWebNodes} edges={foodWebEdges} selectedId={foodwebNode} impacts={impacts} onSelect={setFoodwebNode} />
-        <div className="metric-box"><span>Kết quả suy luận định tính · cường độ giả định {scenarioLevel}%</span><strong>{foodwebNodeById(foodwebNode)?.label} {scenarioLevel === 0 ? 'không suy giảm (đối chứng)' : `suy giảm trong kịch bản`}</strong><small>Mức phần trăm chỉ là nút điều chỉnh giả định, không phải số liệu quần thể hay dự báo thực tế.</small></div>
+        <div className="metric-box"><span>Kết quả suy luận định tính · cường độ giả định {scenarioLevel}%</span><strong>{foodWebNodeById(foodwebNode)?.label} {scenarioLevel === 0 ? 'không suy giảm (đối chứng)' : `suy giảm trong kịch bản`}</strong><small>Mức phần trăm chỉ là nút điều chỉnh giả định, không phải số liệu quần thể hay dự báo thực tế.</small></div>
         <div className="impact-list">
           {impacts.filter((item) => item.nodeId !== foodwebNode && item.direction !== 'none').map((item) => {
             const node = foodWebNodeById(item.nodeId);

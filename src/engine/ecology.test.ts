@@ -39,7 +39,7 @@ test('favorable range only keeps grid values reaching half of the illustrative c
   assert.equal(range.min, 15);
   assert.equal(range.max, 25);
   for (let value = 0; value <= 40; value += 5) {
-    const inside = value >= range.min && value <= range.max;
+    const inside: boolean = value >= range.min && value <= range.max;
     assert.equal(inside, illustrativeResponse(value, 20, 10) >= 50, `value ${value}`);
   }
   assert.equal(favorableRange(20, 0, 0, 40, 5), null);
